@@ -29,8 +29,8 @@
 //!   struct_ops map from the callbacks the scheduler implements.
 //! - `kfuncs`: the kfuncs, declared from the catalog in ../kfuncs.rs, which
 //!   the build reads too.
-//! - `helpers`, `timer`: the BPF helpers, called by number, and the timer
-//!   maps built on them.
+//! - `helpers`, `timer`, `pmu`: the BPF helpers, called by number, the
+//!   timer maps built on them, and the hardware counters the loader opens.
 //! - `config`: the configuration table the loader fills in from the
 //!   running kernel's BTF, laid out as `scx_rustsched_abi` says.
 //! - `task`: what the program reads from a task_struct.
@@ -83,6 +83,7 @@ pub mod loops;
 pub mod mem;
 pub mod ops;
 pub mod param;
+pub mod pmu;
 pub mod pool;
 pub mod queue;
 pub mod ravg;

@@ -15,6 +15,7 @@ use crate::ops::{cgroup, task_struct};
 const MAP_LOOKUP_ELEM: usize = 1;
 const KTIME_GET_NS: usize = 5;
 const GET_PRANDOM_U32: usize = 7;
+const PERF_EVENT_READ_VALUE: usize = 55;
 const PROBE_READ_KERNEL: usize = 113;
 const PROBE_READ_KERNEL_STR: usize = 115;
 const PER_CPU_PTR: usize = 153;
@@ -46,6 +47,21 @@ pub fn ktime_get_ns() -> u64 {
 pub fn get_prandom_u32() -> u32 {
     let helper: unsafe extern "C" fn() -> u32 = unsafe { core::mem::transmute(GET_PRANDOM_U32) };
     unsafe { helper() }
+}
+
+/// bpf_perf_event_read_value(): read the counter that the perf event array
+/// `map` holds at index `flags`, or for the CPU the program runs on with
+/// BPF_F_CURRENT_CPU, into the `size` bytes at `value`. 0 on success.
+#[inline(always)]
+pub unsafe fn perf_event_read_value<M>(
+    map: *mut M,
+    flags: u64,
+    value: *mut c_void,
+    size: u32,
+) -> i64 {
+    let helper: unsafe extern "C" fn(*mut M, u64, *mut c_void, u32) -> i64 =
+        unsafe { core::mem::transmute(PERF_EVENT_READ_VALUE) };
+    unsafe { helper(map, flags, value, size) }
 }
 
 /// bpf_probe_read_kernel(): copy `size` bytes at the kernel address
